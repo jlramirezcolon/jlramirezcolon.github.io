@@ -215,7 +215,6 @@ export const ui = {
       title: 'Taller: un gabinete de curiosidades',
       intro: 'Proyectos paralelos, hechos por pura curiosidad.',
       bits: {
-        // Check: Spanish title drafted; keep the English title instead if you prefer.
         title: 'Cada bit del camino',
         blurb: 'Un mensaje en 2,231 bits, escrito como Arecibo escribió el suyo en 1974.',
         signalLabel: 'La señal',
