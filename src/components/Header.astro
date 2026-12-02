@@ -1,5 +1,6 @@
 ---
 import { site } from '../site';
+import { studioLive } from '../studio';
 import { ui, href, otherLangPath, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -13,6 +14,7 @@ const isActive = (p: string) => path.startsWith(href(lang, p));
   <nav aria-label="Main">
     <a href={href(lang, '/#work')}>{t.navWork}</a>
     <a href={href(lang, '/news/')} aria-current={isActive('/news') ? 'page' : undefined}>{t.navNews}</a>
+    {studioLive && <a href={href(lang, '/studio/')} aria-current={isActive('/studio') ? 'page' : undefined}>{t.navStudio}</a>}
     <a href={href(lang, '/about/')} aria-current={isActive('/about') ? 'page' : undefined}>{t.navAbout}</a>
     <a href={site.cv} target="_blank" rel="noopener">{t.cv}</a>
     <a class="lang" href={otherLangPath(lang, path)} hreflang={lang === 'en' ? 'es' : 'en'} aria-label={t.otherLangLabel}>

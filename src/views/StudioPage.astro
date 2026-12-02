@@ -1,0 +1,61 @@
+---
+// /studio/: side projects. Gated by launch date (src/studio.ts).
+import Base from '../layouts/Base.astro';
+import { ui, href, type Lang } from '../i18n';
+import { digits } from '../lib/bits';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const s = t.studio;
+// Teaser: the first few digits of the message, which give nothing away.
+const teaser = digits ? digits.slice(0, 69) : '';
+---
+<Base lang={lang} title={t.navStudio} description={s.intro}>
+  <div class="wrap page">
+    <span class="glow homo" style="--size: 26rem; right: -4rem; top: -4rem" aria-hidden="true"></span>
+    <header>
+      <h1>{s.title}</h1>
+      <p class="intro">{s.intro}</p>
+    </header>
+    <ol class="entries" role="list">
+      <li data-reveal>
+        <a href={href(lang, '/studio/bits/')}>
+          <span class="label num">01</span>
+          <span class="title">{s.bits.title}</span>
+          <span class="blurb">{s.bits.blurb}</span>
+          {teaser && <span class="teaser" aria-hidden="true">{teaser}</span>}
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </li>
+    </ol>
+  </div>
+</Base>
+
+<style>
+  .page, .page :global(*) { font-weight: 300; }
+  .page { position: relative; padding-top: clamp(3rem, 8vw, 6rem); }
+  .page > :not(.glow) { position: relative; z-index: 1; }
+  h1 { font-size: var(--step-5); letter-spacing: -0.045em; line-height: 0.95; max-width: 12ch; margin-bottom: 1.5rem; }
+  .intro { color: var(--slate); font-size: var(--step-1); margin-bottom: clamp(3rem, 7vw, 5rem); }
+  .entries { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .entries li { margin: 0; border-bottom: 1px solid var(--rule); }
+  .entries a {
+    display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; column-gap: 1.5rem; row-gap: 0.4rem;
+    padding: 2rem 0; text-decoration: none; color: inherit;
+  }
+  .num { grid-column: 1; grid-row: 1 / 4; padding-top: 0.6em; }
+  .title, .blurb, .teaser { grid-column: 2; }
+  .title { font-size: var(--step-3); letter-spacing: -0.03em; line-height: 1.05; }
+  .blurb { color: var(--slate); font-size: var(--step-0); max-width: 48ch; }
+  .teaser { color: var(--slate); font-size: 0.8rem; letter-spacing: 0.18em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; opacity: 0.7; margin-top: 0.4rem; }
+  .arrow { grid-column: 3; grid-row: 1; font-size: var(--step-2); transition: transform 0.3s ease; }
+  .entries a:hover .title { color: var(--homo); }
+  .entries a:hover .arrow { transform: translateX(0.3rem); }
+  @media (max-width: 560px) {
+    .entries a { grid-template-columns: minmax(0, 1fr) auto; }
+    .num, .title, .blurb, .teaser { grid-column: 1; }
+    .num { grid-row: auto; padding: 0; }
+    .arrow { grid-column: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) { .arrow { transition: none; } }
+</style>

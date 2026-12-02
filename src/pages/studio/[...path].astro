@@ -1,0 +1,11 @@
+---
+import StudioPage from '../../views/StudioPage.astro';
+import BitsPage from '../../views/BitsPage.astro';
+import { studioLive } from '../../studio';
+// /studio/ and /studio/bits/. Nothing is generated before Studio's launch date (src/studio.ts).
+export function getStaticPaths() {
+  return studioLive ? [{ params: { path: undefined } }, { params: { path: 'bits' } }] : [];
+}
+const { path } = Astro.params;
+---
+{path === 'bits' ? <BitsPage lang="en" /> : <StudioPage lang="en" />}

@@ -1,0 +1,101 @@
+---
+// "Find the shape": wrap the 2,231 digits at the chosen row width and draw them as squares.
+// Only widths that divide 2,231 (1, 23, 97, 2,231) leave no remainder; at 23 the picture appears.
+// Same frame as the other "Try it" pieces (.demo in global.css).
+import { ui, type Lang } from '../../i18n';
+interface Props { lang: Lang; digits: string }
+const { lang, digits } = Astro.props;
+const b = ui[lang].studio.bits;
+const start = 37; // a width that shows nothing in particular
+---
+<figure class="demo bitgrid" data-bitgrid data-digits={digits}>
+  <div class="demo-head">
+    <span class="label">{b.tryLabel}</span>
+    <h3>{b.tryTitle}</h3>
+    <p>{b.tryIntro}</p>
+  </div>
+  <div class="demo-stage stage">
+    <canvas role="img" aria-label={b.tryTitle}></canvas>
+  </div>
+  <div class="demo-controls">
+    <div class="demo-group width">
+      <label class="label" for="bit-width">{b.width}</label>
+      <button type="button" data-step="-1" aria-label="−1">−</button>
+      <input id="bit-width" type="range" min="2" max="120" step="1" value={start} />
+      <button type="button" data-step="1" aria-label="+1">+</button>
+    </div>
+  </div>
+  <p class="demo-caption readout" aria-live="polite">
+    <b data-w>{start}</b> × <span data-r>{Math.ceil(digits.length / start)}</span> {b.rows}<span class="fits" data-fits hidden> · {b.fits}</span>
+  </p>
+  <details class="hint">
+    <summary>{b.hint}</summary>
+    <p>{b.hintText}</p>
+  </details>
+</figure>
+
+<style>
+  .stage { height: min(70vh, 620px); display: grid; place-items: center; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .width { flex: 1; }
+  .width input { flex: 1; min-width: 8rem; accent-color: var(--homo); }
+  .width button { width: 2.2rem; padding: 0.3em 0; }
+  .readout { font-variant-numeric: tabular-nums; }
+  .readout b { font-weight: 400; }
+  .fits { color: var(--homo); }
+  .hint { margin-top: 0.75rem; font-size: 0.95rem; color: var(--slate); }
+  .hint summary { cursor: pointer; }
+  .hint p { margin: 0.5rem 0 0; }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-bitgrid]')) {
+    const bits = root.dataset.digits!;
+    const canvas = root.querySelector('canvas')!;
+    const stage = canvas.parentElement!;
+    const ctx = canvas.getContext('2d')!;
+    const input = root.querySelector<HTMLInputElement>('input[type=range]')!;
+    const outW = root.querySelector<HTMLElement>('[data-w]')!;
+    const outR = root.querySelector<HTMLElement>('[data-r]')!;
+    const fits = root.querySelector<HTMLElement>('[data-fits]')!;
+    const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+    function draw() {
+      const w = Number(input.value);
+      const rows = Math.ceil(bits.length / w);
+      outW.textContent = String(w);
+      outR.textContent = String(rows);
+      fits.hidden = bits.length % w !== 0;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = stage.clientWidth, H = stage.clientHeight;
+      if (!W || !H) return;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      // Square cells, as large as fit; the whole message stays visible at every width.
+      const cell = Math.min((W - 16) / w, (H - 16) / rows);
+      const x0 = (W - cell * w) / 2, y0 = (H - cell * rows) / 2;
+      const gap = cell > 4 ? 0.12 * cell : 0;
+      const on = css('--ink'), off = css('--rule');
+      for (let i = 0; i < bits.length; i++) {
+        const x = x0 + (i % w) * cell, y = y0 + Math.floor(i / w) * cell;
+        ctx.fillStyle = bits[i] === '1' ? on : off;
+        ctx.globalAlpha = bits[i] === '1' ? 1 : 0.45;
+        ctx.fillRect(x, y, cell - gap, cell - gap);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    input.addEventListener('input', draw);
+    root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => {
+        input.value = String(Math.min(Number(input.max), Math.max(Number(input.min), Number(input.value) + Number(b.dataset.step))));
+        draw();
+      }),
+    );
+    new ResizeObserver(draw).observe(stage);
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+    document.addEventListener('themechange', draw);
+  }
+</script>

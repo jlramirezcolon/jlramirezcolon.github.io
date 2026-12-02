@@ -1,0 +1,195 @@
+---
+// /studio/bits/ — "Every Bit of the Way". PERMANENT ADDRESS: a printed QR code points here.
+// Order matters so the puzzle isn't spoiled: 1) the signal, 2) try it, 3) the answer behind
+// "Show me", 4) a note on the gift. Files come from src/assets/studio/ (see src/lib/bits.ts).
+import Base from '../layouts/Base.astro';
+import BitGrid from '../components/studio/BitGrid.astro';
+import { ui, href, type Lang } from '../i18n';
+import { digits, txtUrl, audio, pictogramColor, pictogramMono } from '../lib/bits';
+import { conventions, sections, kinds, verification, giftNote } from '../data/bits-reading';
+import { marked } from 'marked';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const b = t.studio.bits;
+const md = (s: string) => marked.parse(s, { async: false }) as string;
+const rowsLabel = lang === 'es' ? 'filas' : 'rows';
+---
+<Base lang={lang} title={b.title} description={b.blurb}>
+  <article class="page">
+    <header class="wrap head">
+      <span class="glow lumo" style="--size: 26rem; right: -6rem; top: -6rem" aria-hidden="true"></span>
+      <a class="back ui" href={href(lang, '/studio/')}>{t.navStudio}</a>
+      <h1>{b.title}</h1>
+      <p class="summary">{b.blurb}</p>
+    </header>
+
+    <div class="wrap body">
+      <div class="col">
+        <!-- 1. The signal -->
+        <section aria-labelledby="signal">
+          <h2 id="signal">{b.signalLabel}</h2>
+          {digits ? (
+            <>
+              <p>{b.signalIntro}</p>
+              <p class="digits" data-digits>{digits}</p>
+              <div class="actions">
+                <button type="button" class="button" data-copy data-done={b.copied} hidden>{b.copy}</button>
+                {txtUrl && <a class="button" href={txtUrl} download="every-bit-of-the-way.txt">{b.download}</a>}
+              </div>
+            </>
+          ) : (
+            <p class="awaiting">{b.awaiting}</p>
+          )}
+          {audio.length > 0 && (
+            <figure class="listen">
+              <figcaption><span class="label">{b.listen}</span> <span class="meta">{b.listenNote}</span></figcaption>
+              <audio controls preload="none">
+                {audio.map((a) => <source src={a.src} type={a.type} />)}
+              </audio>
+            </figure>
+          )}
+        </section>
+
+        <!-- 2. Try it: find the shape -->
+        {digits && <BitGrid lang={lang} digits={digits} />}
+
+        <!-- 3. The answer, behind "Show me" -->
+        {(pictogramColor || pictogramMono) && (
+          <details class="reveal" data-reveal-answer>
+            <summary class="button">{b.reveal}</summary>
+            <p class="reveal-intro">{b.revealIntro}</p>
+            {pictogramColor && pictogramMono && (
+              <div class="toggle" role="group" aria-label={b.revealIntro}>
+                <button type="button" class="chip" data-version="color" aria-pressed="true">{b.color}</button>
+                <button type="button" class="chip" data-version="mono" aria-pressed="false">{b.mono}</button>
+              </div>
+            )}
+            <div class="pictogram" data-version-shown="color">
+              {pictogramColor && <img class="color" src={pictogramColor} alt={b.title} loading="lazy" />}
+              {pictogramMono && <img class="mono" src={pictogramMono} alt={b.title} loading="lazy" />}
+            </div>
+            <section class="sub" aria-labelledby="conv">
+              <h3 id="conv">{conventions.title[lang]}</h3>
+              <div class="md" set:html={md(conventions.body[lang])} />
+            </section>
+            <ol class="reading">
+              {sections.map((s) => (
+                <li>
+                  <h3>{s.title[lang]} <span class="rows ui">{rowsLabel} {s.rows}</span></h3>
+                  <div class="md" set:html={md(s.body[lang])} />
+                </li>
+              ))}
+            </ol>
+            <section class="sub" aria-labelledby="kinds">
+              <h3 id="kinds">{kinds.title[lang]}</h3>
+              <dl class="kinds">
+                {kinds.rows.map((k) => (
+                  <>
+                    <dt class="label">{k.kind[lang]}</dt>
+                    <dd>{k.content[lang]}</dd>
+                  </>
+                ))}
+              </dl>
+            </section>
+            <section class="sub" aria-labelledby="verify">
+              <h3 id="verify">{verification.label[lang]}</h3>
+              <p>{verification.text[lang]}</p>
+              <p class="hash">{verification.sha256}</p>
+            </section>
+          </details>
+        )}
+
+        <!-- 4. About this gift -->
+        <section class="note" aria-labelledby="note">
+          <h2 id="note">{b.noteLabel}</h2>
+          {giftNote[lang].map((para) => <p>{para}</p>)}
+          {/* Add: your advisor's name, how you made it (tools, steps), and when you gave it. */}
+        </section>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .page, .page :global(*) { font-weight: 300; }
+  .head { position: relative; padding-top: clamp(2rem, 6vw, 4rem); margin-bottom: clamp(2.5rem, 6vw, 4rem); }
+  .head > :not(.glow) { position: relative; z-index: 1; }
+  .back { display: inline-block; color: var(--slate); text-decoration: none; margin-bottom: 2.5rem; }
+  .back::before { content: '←\00a0'; }
+  .back:hover { color: var(--ink); }
+  h1 { font-size: var(--step-4); letter-spacing: -0.04em; line-height: 1; max-width: 16ch; margin-bottom: 1.5rem; }
+  .summary { font-size: var(--step-1); color: var(--slate); max-width: 46ch; line-height: 1.45; }
+
+  .body { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; }
+  .col { grid-column: 3 / 11; }
+  section { margin-bottom: 3rem; }
+  h2 { font-size: var(--step-2); letter-spacing: -0.02em; margin: 0 0 1rem; }
+  section > p { font-size: 1.125rem; line-height: 1.65; max-width: 64ch; }
+
+  /* The message itself: tabular figures, wrapped anywhere, so every digit is the same width. */
+  .digits {
+    font-size: 0.85rem; line-height: 1.7; letter-spacing: 0.12em; font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere; word-break: break-all; color: var(--slate);
+    padding: 1.25rem; border: 1px solid var(--rule); border-radius: 8px; margin: 1.25rem 0;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .awaiting { color: var(--slate); font-style: italic; }
+  .listen { margin: 2rem 0 0; }
+  .listen figcaption { margin-bottom: 0.6rem; }
+  .listen .meta { color: var(--slate); font-size: 0.9rem; margin-left: 0.5rem; }
+  .listen audio { width: 100%; }
+
+  .reveal { margin: 3rem 0; }
+  .reveal summary { list-style: none; cursor: pointer; }
+  .reveal summary::-webkit-details-marker { display: none; }
+  .reveal[open] summary { margin-bottom: 1.5rem; }
+  .reveal-intro { color: var(--slate); }
+  .toggle { display: flex; gap: 0.4rem; margin: 1rem 0; }
+  .chip { font: inherit; font-size: var(--step--1); cursor: pointer; color: var(--slate); background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 0.4em 0.9em; }
+  .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .pictogram img { display: block; width: 100%; max-width: 22rem; height: auto; margin: 0 auto; image-rendering: pixelated; }
+  .pictogram[data-version-shown='color'] .mono, .pictogram[data-version-shown='mono'] .color { display: none; }
+  .reading { margin: 2rem 0 0; padding-left: 1.4em; }
+  .reading li { margin-bottom: 1.5rem; }
+  .reading h3, .sub h3 { font-size: var(--step-1); margin: 0 0 0.5rem; }
+  .reading .rows { color: var(--slate); font-size: var(--step--1); margin-left: 0.5rem; letter-spacing: 0.02em; }
+  .md :global(p), .md :global(li), .sub p { line-height: 1.6; max-width: 64ch; }
+  .md :global(p) { margin: 0 0 0.75rem; }
+  .md :global(ul) { margin: 0 0 0.75rem; padding-left: 1.1em; }
+  .md :global(li) { margin-bottom: 0.4rem; }
+  .md :global(li ul) { margin-top: 0.4rem; }
+  .md :global(strong) { font-weight: 400; }
+  .md :global(code) { font: inherit; letter-spacing: 0.15em; }
+  .sub { margin: 2rem 0; }
+  .kinds { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr); gap: 0.6rem 1.5rem; margin: 0; }
+  .kinds dt { padding-top: 0.25em; }
+  .kinds dd { margin: 0; line-height: 1.6; }
+  .hash { font-size: 0.8rem; color: var(--slate); overflow-wrap: anywhere; letter-spacing: 0.05em; }
+  @media (max-width: 560px) { .kinds { grid-template-columns: 1fr; } .kinds dd { margin-bottom: 0.6rem; } }
+
+  @media (max-width: 1000px) { .col { grid-column: 1 / -1; } }
+</style>
+
+<script>
+  // Copy button (needs JavaScript, so it only appears when it runs).
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
+  const text = document.querySelector<HTMLElement>('[data-digits]')?.textContent ?? '';
+  if (copy && navigator.clipboard) {
+    copy.hidden = false;
+    const label = copy.textContent;
+    copy.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(text);
+      copy.textContent = copy.dataset.done!;
+      setTimeout(() => (copy.textContent = label), 2000);
+    });
+  }
+  // Color / black-and-white pictogram.
+  const pic = document.querySelector<HTMLElement>('.pictogram');
+  document.querySelectorAll<HTMLButtonElement>('[data-version]').forEach((b, _, all) =>
+    b.addEventListener('click', () => {
+      pic!.dataset.versionShown = b.dataset.version;
+      all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    }),
+  );
+</script>
