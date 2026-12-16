@@ -165,10 +165,10 @@ export const verification = {
 export const giftNote = {
   en: [
     'I made this as a gift for my PhD advisor. It borrows the format of the Arecibo message, the 1,679-bit greeting sent from Puerto Rico’s Arecibo Observatory in 1974: a string of ones and zeros that becomes a picture only when it’s wrapped at the right width.',
-    'This one runs 2,231 bits, 23 columns by 97 rows, and tells the story of my PhD. The audio uses frequency-shift keying inspired by the 1974 broadcast, at its pace of 10 bits per second. The original’s tones were 10 Hz apart on a 2,380 MHz carrier, too close for the ear, so here 0 is A (440 Hz) and 1 is the E above it (660 Hz), a musical fifth. It lasts 3 minutes 43 seconds.',
+    'This one runs 2,231 bits and tells the story of my PhD. The audio uses frequency-shift keying inspired by the 1974 broadcast, at its pace of 10 bits per second. The original’s tones were 10 Hz apart on a 2,380 MHz carrier, too close for the ear, so here 0 is A (440 Hz) and 1 is the E above it (660 Hz), a musical fifth. It lasts 3 minutes 43 seconds.',
   ],
   es: [
     'Hice esto como regalo para mi mentor de doctorado. Toma prestado el formato del mensaje de Arecibo, el saludo de 1,679 bits que se envió desde el Observatorio de Arecibo, en Puerto Rico, en 1974: una cadena de unos y ceros que solo se convierte en imagen cuando se acomoda al ancho correcto.',
-    'Este tiene 2,231 bits, 23 columnas por 97 filas, y cuenta la historia de mi doctorado. El audio usa modulación por desplazamiento de frecuencia inspirada en la transmisión de 1974, a su mismo ritmo de 10 bits por segundo. Los tonos del original estaban a 10 Hz de distancia sobre una portadora de 2,380 MHz, demasiado cerca para el oído, así que aquí el 0 es La (440 Hz) y el 1 es el Mi de arriba (660 Hz), una quinta musical. Dura 3 minutos y 43 segundos.',
+    'Este tiene 2,231 bits y cuenta la historia de mi doctorado. El audio usa modulación por desplazamiento de frecuencia inspirada en la transmisión de 1974, a su mismo ritmo de 10 bits por segundo. Los tonos del original estaban a 10 Hz de distancia sobre una portadora de 2,380 MHz, demasiado cerca para el oído, así que aquí el 0 es La (440 Hz) y el 1 es el Mi de arriba (660 Hz), una quinta musical. Dura 3 minutos y 43 segundos.',
   ],
 };
