@@ -15,7 +15,7 @@ export const ui = {
       bits: {
         title: 'Every Bit of the Way',
         // Check: card blurb drafted to avoid spoiling the puzzle.
-        blurb: 'A message in 2,231 bits, written the way Arecibo wrote one in 1974.',
+        blurb: 'A message in 2,231 bits, written the way Arecibo wrote one in 1974. I made it as a gift for my PhD advisor.',
         signalLabel: 'The signal',
         signalIntro: 'Here is the message, exactly as transmitted: 2,231 binary digits.',
         copy: 'Copy the digits',
@@ -216,7 +216,7 @@ export const ui = {
       intro: 'Proyectos paralelos, hechos por pura curiosidad.',
       bits: {
         title: 'Cada bit del camino',
-        blurb: 'Un mensaje en 2,231 bits, escrito como Arecibo escribió el suyo en 1974.',
+        blurb: 'Un mensaje en 2,231 bits, escrito como Arecibo escribió el suyo en 1974. Lo hice como regalo para mi mentor de doctorado.',
         signalLabel: 'La señal',
         signalIntro: 'Este es el mensaje, tal como se transmitió: 2,231 dígitos binarios.',
         copy: 'Copiar los dígitos',
